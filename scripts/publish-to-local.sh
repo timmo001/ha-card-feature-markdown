@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# The remote commands are filled in here before they're sent, and the backticks
+# in the warnings are text.
+# shellcheck disable=SC2016,SC2029
 
 set -euo pipefail
 
