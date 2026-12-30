@@ -1,4 +1,4 @@
-import type { Connection, UnsubscribeFunc } from "home-assistant-js-websocket";
+import type { UnsubscribeFunc } from "home-assistant-js-websocket";
 import type { MarkdownCardFeatureConfig } from "../ha/types";
 
 type JsonValue =
@@ -10,13 +10,29 @@ interface TemplateVariables {
   entity?: string;
 }
 
+interface RenderTemplateCommand {
+  type: "render_template";
+  template: string;
+  variables: TemplateVariables;
+  strict: boolean;
+  report_errors: boolean;
+}
+
+/** The part of the frontend's connection this uses. */
+export interface TemplateConnection {
+  subscribeMessage(
+    callback: (message: TemplateMessage) => void,
+    message: RenderTemplateCommand
+  ): Promise<UnsubscribeFunc>;
+}
+
 interface TemplateRequest {
-  connection: Connection;
+  connection: TemplateConnection;
   template: string;
   variables: TemplateVariables;
 }
 
-type TemplateMessage =
+export type TemplateMessage =
   { result: JsonValue } | { error: string; level: "ERROR" | "WARNING" };
 
 interface CommandError {
@@ -24,7 +40,7 @@ interface CommandError {
 }
 
 interface ActiveSubscription {
-  connection: Connection;
+  connection: TemplateConnection;
   key: string;
   unsubscribe?: Promise<UnsubscribeFunc | undefined>;
 }
@@ -62,7 +78,7 @@ export class TemplateSubscription {
 
     this._active = active;
     active.unsubscribe = connection
-      .subscribeMessage<TemplateMessage>(
+      .subscribeMessage(
         (message) => {
           if (this._active !== active) return;
 
