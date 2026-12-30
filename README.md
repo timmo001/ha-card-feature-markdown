@@ -6,6 +6,8 @@
 A custom Home Assistant tile card feature that shows Markdown with templates,
 like the Markdown card. When there's no text, the feature takes no space.
 
+It needs Home Assistant 2026.9.0 or later.
+
 <!-- ha-marketplace:exclude-start -->
 
 ## Installation
