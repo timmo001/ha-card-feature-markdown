@@ -69,6 +69,15 @@ describe("FeatureHider", () => {
     expect(group.style.display).toBe("");
   });
 
+  it("gives the only feature left the full width, until there's text", () => {
+    addWrapper(group);
+    hider.update(true);
+    expect(group.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
+
+    hider.update(false);
+    expect(group.getAttribute("style") ?? "").toBe("");
+  });
+
   it("brings the group back when a feature is added to it", async () => {
     hider.update(true);
     addWrapper(group);

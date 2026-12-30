@@ -6,7 +6,15 @@ const GROUP_TAG = "hui-card-features";
 
 const hiddenWrappers = new WeakSet<Element>();
 
-const hiddenGroups = new WeakSet<Element>();
+/** Nothing shows, so its padding has to go too. */
+const EMPTY_GROUP = [["display", "none"]] as const;
+
+/** One feature shows, so it gets the full width, with no divider beside it. */
+const SINGLE_GROUP = [
+  ["grid-template-columns", "minmax(0, 1fr)"],
+  ["--ha-card-feature-divider", "none"],
+  ["--ha-card-feature-divider-inset", "0px"],
+] as const;
 
 const shadowHost = (node: Node, tag: string): HTMLElement | undefined => {
   const root = node.getRootNode();
@@ -20,32 +28,21 @@ const shadowHost = (node: Node, tag: string): HTMLElement | undefined => {
     : undefined;
 };
 
-const setHidden = (
-  element: HTMLElement,
-  hidden: boolean,
-  known: WeakSet<Element>
-): void => {
-  if (hidden === known.has(element)) return;
-
-  if (hidden) {
-    known.add(element);
-    element.style.display = "none";
-  } else {
-    known.delete(element);
-    element.style.removeProperty("display");
-  }
-};
-
-/** The group has padding of its own, so hide it when nothing in it shows. */
+/** Lays the group out as if the hidden features weren't in it. */
 const updateGroup = (group: HTMLElement): void => {
+  for (const [name] of [...EMPTY_GROUP, ...SINGLE_GROUP]) {
+    group.style.removeProperty(name);
+  }
+
   const wrappers = [...(group.shadowRoot?.querySelectorAll(WRAPPER_TAG) ?? [])];
 
-  setHidden(
-    group,
-    wrappers.length > 0 &&
-      wrappers.every((wrapper) => hiddenWrappers.has(wrapper)),
-    hiddenGroups
-  );
+  const shown = wrappers.filter((wrapper) => !hiddenWrappers.has(wrapper));
+
+  if (shown.length === wrappers.length || shown.length > 1) return;
+
+  for (const [name, value] of shown.length === 0 ? EMPTY_GROUP : SINGLE_GROUP) {
+    group.style.setProperty(name, value);
+  }
 };
 
 /**
@@ -79,7 +76,8 @@ export class FeatureHider {
 
     this.release();
     this._wrapper = wrapper;
-    setHidden(wrapper, true, hiddenWrappers);
+    hiddenWrappers.add(wrapper);
+    wrapper.style.display = "none";
 
     const group = shadowHost(wrapper, GROUP_TAG);
 
@@ -97,7 +95,10 @@ export class FeatureHider {
     this._observer?.disconnect();
     this._observer = undefined;
 
-    if (this._wrapper) setHidden(this._wrapper, false, hiddenWrappers);
+    if (this._wrapper) {
+      hiddenWrappers.delete(this._wrapper);
+      this._wrapper.style.removeProperty("display");
+    }
 
     if (this._group) updateGroup(this._group);
     this._wrapper = undefined;
