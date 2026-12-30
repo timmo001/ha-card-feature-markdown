@@ -1,0 +1,49 @@
+# Pinned tools and tasks for the card: install, lint, format, build and the
+# pre-push hook's linters. CI runs the shared workflows; the hk pre-push hook
+# runs the shared lints.
+min_version = "2025.1.0"
+
+[tools]
+node = "26.15.1"
+pnpm = "12.31.0"
+hk = "2.19.0"
+# The linters the shared hk pre-push hook runs, matching CI.
+uv = "0.14.0"
+python = "3.15.2"
+"pipx:yamllint" = "1.38.0"
+"npm:markdownlint-cli2" = "0.25.0"
+jactionlint = "2.7.2"
+shellcheck = "0.12.0"
+
+[tasks.install]
+description = "Install dependencies"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.lint]
+description = "Lint the card with the shared Oxlint rules"
+depends = ["install"]
+run = "pnpm lint"
+
+[tasks."format:check"]
+description = "Check formatting without writing"
+depends = ["install"]
+run = "pnpm exec prettier --check ."
+
+[tasks.format]
+description = "Format the repository"
+depends = ["install"]
+run = "pnpm format"
+
+[tasks.test]
+description = "Run the tests"
+depends = ["install"]
+run = "pnpm test"
+
+[tasks.build]
+description = "Build dist/ha-card-feature-markdown.js"
+depends = ["install"]
+run = "pnpm build"
+
+[tasks.check]
+description = "Lint, check formatting, test and build"
+depends = ["lint", "format:check", "test", "build"]

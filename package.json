@@ -1,0 +1,42 @@
+{
+  "name": "ha-card-feature-markdown",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Home Assistant markdown custom card feature",
+  "main": "src/card/ha-card-feature-markdown.js",
+  "scripts": {
+    "start": "rolldown -c --watch",
+    "build": "rolldown -c",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "publish-to-local": "bash ./scripts/publish-to-local.sh",
+    "lint": "oxlint"
+  },
+  "author": {
+    "name": "Aidan Timson",
+    "email": "aidan@timmo.dev",
+    "url": "https://timmo.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/timmo001/ha-card-feature-markdown"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "home-assistant-js-websocket": "9.11.0",
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.96.0",
+    "@timmo001/oxlint-rules": "0.7.1",
+    "happy-dom": "21.0.4",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "prettier": "3.10.3",
+    "rolldown": "1.6.0",
+    "rollup-plugin-serve": "3.0.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.31.0"
+}
