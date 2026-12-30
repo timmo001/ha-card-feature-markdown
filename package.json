@@ -1,6 +1,6 @@
 {
   "name": "ha-card-feature-markdown",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "Home Assistant markdown custom card feature",
   "main": "src/card/ha-card-feature-markdown.js",
