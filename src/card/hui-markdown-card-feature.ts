@@ -49,7 +49,10 @@ export class HuiMarkdownCardFeature extends LitElement {
 
   @state() private _markdownLoaded = false;
 
-  @query("ha-markdown") private _markdown?: HTMLElement;
+  /** `ha-markdown` has drawn something, which it does a moment after it's set. */
+  @state() private _drawn = false;
+
+  @query("ha-markdown") private _markdown?: LitElement;
 
   @query("hui-markdown-text-contain") private _textContain?: HaTextContain;
 
@@ -110,15 +113,37 @@ export class HuiMarkdownCardFeature extends LitElement {
   }
 
   private get _visible(): boolean {
+    return this._error !== undefined || (this._hasMarkdown && this._drawn);
+  }
+
+  private get _hasMarkdown(): boolean {
     return (
-      this._error !== undefined ||
-      (this._markdownLoaded && this._text.trim() !== "")
+      this._error === undefined &&
+      this._markdownLoaded &&
+      this._text.trim() !== ""
     );
   }
 
   private async _loadMarkdown(): Promise<void> {
     await loadMarkdown();
     this._markdownLoaded = true;
+  }
+
+  /** Text can draw nothing, such as an HTML comment. */
+  private async _checkDrawn(): Promise<void> {
+    const markdown = this._markdown;
+
+    await markdown?.updateComplete;
+
+    if (!markdown || markdown !== this._markdown) return;
+
+    const content = markdown.shadowRoot?.querySelector("ha-markdown-element");
+
+    // If the frontend changes that element, show the text rather than lose it.
+    this._drawn =
+      !content ||
+      content.childElementCount > 0 ||
+      content.textContent.trim() !== "";
   }
 
   private _subscribe(): void {
@@ -136,13 +161,15 @@ export class HuiMarkdownCardFeature extends LitElement {
   }
 
   protected render() {
-    if (!this._config || !this._visible) return nothing;
+    if (!this._config) return nothing;
 
     if (this._error !== undefined) {
       return html`<div class="error">
         ${STRINGS.template_error}: ${this._error}
       </div>`;
     }
+
+    if (!this._hasMarkdown) return nothing;
 
     const markdown = html`<ha-markdown
       cache
@@ -163,6 +190,12 @@ export class HuiMarkdownCardFeature extends LitElement {
     `;
   }
 
+  protected willUpdate(changedProps: PropertyValues): void {
+    super.willUpdate(changedProps);
+
+    if (!this._hasMarkdown) this._drawn = false;
+  }
+
   protected updated(changedProps: PropertyValues): void {
     super.updated(changedProps);
 
@@ -175,6 +208,8 @@ export class HuiMarkdownCardFeature extends LitElement {
     }
 
     if (this.isConnected) this._hider.update(!this._visible);
+
+    void this._checkDrawn();
 
     const root = this._markdown?.shadowRoot;
 

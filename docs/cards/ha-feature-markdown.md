@@ -64,8 +64,9 @@ row, its text is small, and a long line is cut off.
 
 ## Empty text
 
-When the template gives no text, or only spaces, the feature is hidden and leaves
-no gap. It comes back when there's text.
+When the template gives no text, only spaces, or only something that isn't drawn,
+such as an HTML comment, the feature is hidden and leaves no gap. It comes back
+when there's something to show.
 
 The tile only shrinks if its height is automatic (`rows: auto`, as in the example
 above). A tile with a fixed number of rows keeps its height.

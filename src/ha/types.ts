@@ -1,8 +1,8 @@
-import type { Connection } from "home-assistant-js-websocket";
+import type { TemplateConnection } from "../utils/template-subscription";
 
 /** The parts of the frontend's types this feature uses. */
 export interface HomeAssistant {
-  connection: Connection;
+  connection: TemplateConnection;
   user?: { name: string };
 }
 
