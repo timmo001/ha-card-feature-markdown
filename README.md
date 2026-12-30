@@ -66,3 +66,7 @@ features:
 
 See [the feature's docs](docs/cards/ha-feature-markdown.md) for templates, alert
 boxes and how empty text is hidden.
+
+Each time the text changes, Home Assistant draws all of it again, as on the
+Markdown card. So keep links and alert boxes out of text that changes every few
+seconds: a link loses keyboard focus, and a screen reader may read the box again.
