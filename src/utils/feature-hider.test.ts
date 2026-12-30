@@ -19,6 +19,25 @@ const addFeature = (wrapper: HTMLElement): HTMLElement => {
   return feature;
 };
 
+/** Two columns with the frontend's classes, as below an inline feature. */
+const addColumns = (group: HTMLElement): Element[] => {
+  const wrappers = [...(group.shadowRoot?.children ?? [])];
+
+  group.setAttribute("columns", "2");
+
+  for (const [index, wrapper] of wrappers.entries()) {
+    const first = index % 2 === 0;
+
+    wrapper.classList.toggle("divided", !first);
+    wrapper.classList.toggle("wide", first && index === wrappers.length - 1);
+  }
+
+  return wrappers;
+};
+
+const classes = (wrappers: Element[]): string[] =>
+  wrappers.map((wrapper) => wrapper.className);
+
 const addGroup = (): HTMLElement => {
   const group = document.createElement("hui-card-features");
 
@@ -71,11 +90,42 @@ describe("FeatureHider", () => {
 
   it("gives the only feature left the full width, until there's text", () => {
     addWrapper(group);
+
+    const wrappers = addColumns(group);
+
     hider.update(true);
-    expect(group.style.gridTemplateColumns).toBe("minmax(0, 1fr)");
+    expect(classes(wrappers.slice(1))).toEqual(["wide"]);
 
     hider.update(false);
-    expect(group.getAttribute("style") ?? "").toBe("");
+    expect(classes(wrappers)).toEqual(["", "divided"]);
+  });
+
+  it("moves the features left into its place, until there's text", () => {
+    addWrapper(group);
+    addWrapper(group);
+
+    const wrappers = addColumns(group);
+
+    hider.update(true);
+    expect(classes(wrappers.slice(1))).toEqual(["", "divided"]);
+
+    hider.update(false);
+    expect(classes(wrappers)).toEqual(["", "divided", "wide"]);
+  });
+
+  it("counts again when the number of columns changes", async () => {
+    addWrapper(group);
+    addWrapper(group);
+
+    const wrappers = addColumns(group);
+
+    hider.update(true);
+    group.setAttribute("columns", "1");
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+
+    expect(classes(wrappers.slice(1))).toEqual(["", "wide"]);
   });
 
   it("brings the group back when a feature is added to it", async () => {

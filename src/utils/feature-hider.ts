@@ -6,16 +6,6 @@ const GROUP_TAG = "hui-card-features";
 
 const hiddenWrappers = new WeakSet<Element>();
 
-/** Nothing shows, so its padding has to go too. */
-const EMPTY_GROUP = [["display", "none"]] as const;
-
-/** One feature shows, so it gets the full width, with no divider beside it. */
-const SINGLE_GROUP = [
-  ["grid-template-columns", "minmax(0, 1fr)"],
-  ["--ha-card-feature-divider", "none"],
-  ["--ha-card-feature-divider-inset", "0px"],
-] as const;
-
 const shadowHost = (node: Node, tag: string): HTMLElement | undefined => {
   const root = node.getRootNode();
 
@@ -28,20 +18,32 @@ const shadowHost = (node: Node, tag: string): HTMLElement | undefined => {
     : undefined;
 };
 
-/** Lays the group out as if the hidden features weren't in it. */
+/**
+ * Lays the group out as if the hidden features weren't in it.
+ *
+ * The frontend's classes say which features get a divider and which one the
+ * full width, by their place in the list. This counts only what shows. With
+ * nothing hidden, it gives the frontend's own classes.
+ */
 const updateGroup = (group: HTMLElement): void => {
-  for (const [name] of [...EMPTY_GROUP, ...SINGLE_GROUP]) {
-    group.style.removeProperty(name);
-  }
-
   const wrappers = [...(group.shadowRoot?.querySelectorAll(WRAPPER_TAG) ?? [])];
 
   const shown = wrappers.filter((wrapper) => !hiddenWrappers.has(wrapper));
 
-  if (shown.length === wrappers.length || shown.length > 1) return;
+  const columns = Math.max(Number(group.getAttribute("columns")), 1);
 
-  for (const [name, value] of shown.length === 0 ? EMPTY_GROUP : SINGLE_GROUP) {
-    group.style.setProperty(name, value);
+  // The group has padding, which has to go too when nothing shows.
+  if (shown.length === 0 && wrappers.length > 0) {
+    group.style.display = "none";
+  } else {
+    group.style.removeProperty("display");
+  }
+
+  for (const [index, wrapper] of shown.entries()) {
+    const firstColumn = index % columns === 0;
+
+    wrapper.classList.toggle("divided", !firstColumn);
+    wrapper.classList.toggle("wide", firstColumn && index === shown.length - 1);
   }
 };
 
@@ -85,9 +87,11 @@ export class FeatureHider {
 
     this._group = group;
     updateGroup(group);
-    // A feature added next to this one has to bring the group back.
+    // A feature added next to this one has to bring the group back, and the
+    // frontend sets its own classes when the features or columns change.
     this._observer = new MutationObserver(() => updateGroup(group));
     this._observer.observe(group.shadowRoot, { childList: true });
+    this._observer.observe(group, { attributeFilter: ["columns"] });
   }
 
   /** Puts the frontend's elements back as they were. */

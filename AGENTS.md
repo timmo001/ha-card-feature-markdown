@@ -12,7 +12,7 @@ A Home Assistant tile card feature (`custom:hui-markdown-card-feature`) that ren
 
 ## Frontend internals
 
-- `src/utils/feature-hider.ts` hides an empty feature through the frontend's `hui-card-feature` and `hui-card-features` elements. This isn't an API. If their names or nesting change, only an empty row is left.
+- `src/utils/feature-hider.ts` hides an empty feature through the frontend's `hui-card-feature` and `hui-card-features` elements, and sets the `divided` and `wide` classes on the features left as if it wasn't there. This isn't an API. If their names or nesting change, only an empty row is left.
 - `src/utils/load-markdown.ts` loads `ha-markdown` by making a Markdown card with `window.loadCardHelpers()`. Never render the template's result as HTML here.
 
 ## Checks
