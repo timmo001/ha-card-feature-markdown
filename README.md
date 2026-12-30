@@ -16,23 +16,21 @@ It needs Home Assistant 2026.9.0 or later.
 
 ## Installation
 
-### HACS (Recommended)
+### Marketplace (Recommended)
 
-Since this card is not yet in the default HACS store, add it as a custom repository:
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=timmo001&repository=ha-card-feature-markdown&category=plugin)
 
-1. Open HACS in your Home Assistant instance
-2. Click the **3 dots** in the top right corner
-3. Select **"Custom repositories"**
-4. Add repository URL: `https://github.com/timmo001/ha-card-feature-markdown`
-5. Select category: **Dashboard**
-6. Click **"ADD"**
-7. Find "Markdown card feature" in the list and click **Download**
+1. Open the repository in the Marketplace with the button above, or add `https://github.com/timmo001/ha-card-feature-markdown` as a custom repository of the type **Dashboard**
+2. Select **Install**
+3. Reload your browser
+
+The Marketplace adds the dashboard resource for you.
 
 ### Manual
 
-1. Download `ha-card-feature-markdown.js` from the latest release
-2. Place it in your `config/www` folder
-3. Add the resource in your Lovelace dashboard
+1. Download `ha-card-feature-markdown.js` from the [latest release](https://github.com/timmo001/ha-card-feature-markdown/releases/latest)
+2. Put it in the `www` folder of your configuration
+3. Add `/local/ha-card-feature-markdown.js` as a dashboard resource of the type **JavaScript module**
 
 ### Publish to a running Home Assistant (SSH)
 
