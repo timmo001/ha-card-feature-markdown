@@ -6,6 +6,10 @@
 A custom Home Assistant tile card feature that shows Markdown with templates,
 like the Markdown card. When there's no text, the feature takes no space.
 
+![Three tiles with Markdown below them: a short line with bold text and a link, a longer text that wraps, and the short line again in the larger scaled size](https://raw.githubusercontent.com/timmo001/ha-card-feature-markdown/main/docs/text-sizes.png)
+
+![Two tiles with a toggle and an alert box below it: a green one saying the backup is done, and a blue one saying how long the backup takes](https://raw.githubusercontent.com/timmo001/ha-card-feature-markdown/main/docs/alert-boxes.png)
+
 It needs Home Assistant 2026.9.0 or later.
 
 <!-- ha-marketplace:exclude-start -->
