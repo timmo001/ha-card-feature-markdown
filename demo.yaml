@@ -1,0 +1,29 @@
+# Live demo on https://timmo.dev/demos/ha-card-feature-markdown, rendered with
+# Home Assistant's embed components against mocked entities. It's read from
+# each release, so it has to match that release's feature.
+entities:
+  - entity_id: switch.printer
+    state: "on"
+    attributes:
+      friendly_name: Printer
+  - entity_id: sensor.living_room_temperature
+    state: "21.4"
+    attributes:
+      friendly_name: Living room temperature
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: °C
+cards:
+  - type: tile
+    entity: switch.printer
+    features_position: inline
+    features:
+      - type: toggle
+      - type: custom:hui-markdown-card-feature
+        content: "Printing, **42%** done. About 18 minutes left."
+  - type: tile
+    entity: sensor.living_room_temperature
+    features:
+      - type: custom:hui-markdown-card-feature
+        content: "**Warm** enough"
+        text_size: scaled
