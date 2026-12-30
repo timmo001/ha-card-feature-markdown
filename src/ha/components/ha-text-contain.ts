@@ -106,7 +106,8 @@ export class HaTextContain extends LitElement {
   static styles = css`
     :host {
       display: flex;
-      align-items: center;
+      /* text too tall to fit loses its end, not its start */
+      align-items: safe center;
       justify-content: center;
       overflow: hidden;
       min-width: 0;
