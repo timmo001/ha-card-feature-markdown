@@ -10,8 +10,11 @@ import { customElement, property, query } from "lit/decorators.js";
  * and scales font-size proportionally between `min-size` and `max-size`. The
  * content is re-fitted whenever the host resizes. Call `fit()` when the slotted
  * content changes.
+ *
+ * This is the frontend's `ha-text-contain` under a name of its own. The State
+ * card feature defines that name too, and the browser only allows a name once.
  */
-@customElement("ha-text-contain")
+@customElement("hui-markdown-text-contain")
 export class HaTextContain extends LitElement {
   /** Minimum font size in pixels. Content will not shrink below this. */
   @property({ type: Number, attribute: "min-size" })
@@ -123,6 +126,6 @@ export class HaTextContain extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "ha-text-contain": HaTextContain;
+    "hui-markdown-text-contain": HaTextContain;
   }
 }

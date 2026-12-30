@@ -51,7 +51,7 @@ export class HuiMarkdownCardFeature extends LitElement {
 
   @query("ha-markdown") private _markdown?: HTMLElement;
 
-  @query("ha-text-contain") private _textContain?: HaTextContain;
+  @query("hui-markdown-text-contain") private _textContain?: HaTextContain;
 
   /** The content `_text` came from. */
   private _renderedContent?: string;
@@ -153,13 +153,13 @@ export class HuiMarkdownCardFeature extends LitElement {
     if (this._config.text_size !== "scaled") return markdown;
 
     return html`
-      <ha-text-contain
+      <hui-markdown-text-contain
         .minSize=${MIN_TARGET_FONT_SIZE}
         .maxSize=${this._targetFontSize}
         @content-resize=${this._fitText}
       >
         ${markdown}
-      </ha-text-contain>
+      </hui-markdown-text-contain>
     `;
   }
 
@@ -218,7 +218,7 @@ export class HuiMarkdownCardFeature extends LitElement {
     ha-markdown {
       overflow-wrap: break-word;
     }
-    ha-text-contain {
+    hui-markdown-text-contain {
       width: 100%;
       height: var(--feature-height, 42px);
       line-height: var(--ha-line-height-condensed);
